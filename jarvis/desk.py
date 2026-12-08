@@ -6,7 +6,7 @@ import re
 import sqlite3
 from contextlib import closing
 from datetime import date, datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from email.message import EmailMessage
 from pathlib import Path
 from urllib.error import URLError
@@ -122,6 +122,32 @@ def outline(kind, notes):
     return kind + "\n\nSource notes\n" + notes + "\n\n" + "\n\n".join(k + "\n[Complete during review]" for k in fields[kind])
 
 
+def invoice_draft(client, reference, items):
+    if not client.strip() or not reference.strip():
+        raise ValueError("Enter a client and an invoice reference.")
+    lines = [f"DRAFT INVOICE | {reference.strip()}", f"Client: {client.strip()}", f"Date: {date.today()}", ""]
+    total = 0
+    for item in items.splitlines():
+        if not item.strip():
+            continue
+        try:
+            description, quantity_text, rate_text = item.rsplit("|", 2)
+            quantity, rate = Decimal(quantity_text.strip()), Decimal(rate_text.strip())
+            if not description.strip() or not quantity.is_finite() or not rate.is_finite():
+                raise ValueError
+            if not (0 < quantity <= 10**8 and 0 <= rate <= 10**10) or rate != rate.quantize(Decimal(".01")):
+                raise ValueError
+            amount = int((quantity * rate * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+        except (ValueError, InvalidOperation):
+            raise ValueError("Each line needs a description | positive quantity | INR unit rate (up to two decimals).") from None
+        lines.append(f"{description.strip()} | {quantity} × {money(int(rate*100))} = {money(amount)}")
+        total += amount
+    if len(lines) == 4:
+        raise ValueError("Enter at least one invoice item.")
+    lines.extend(["", "Subtotal: " + money(total), "Taxes and payment terms: confirm before issuing."])
+    return "\n".join(lines)
+
+
 def desktop(conn):
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
@@ -130,6 +156,21 @@ def desktop(conn):
     root = tk.Tk()
     root.title("NexaQuant / JARVIS Operations")
     root.geometry("840x690"); root.minsize(540, 500)
+    root.configure(background="#101622")
+    sty = ttk.Style(root); sty.theme_use("clam")
+    sty.configure(".", background="#111927", foreground="#e3edf3", font=("Segoe UI", 10))
+    sty.configure("TNotebook", background="#101622", borderwidth=0)
+    sty.configure("TNotebook.Tab", padding=(12,7))
+    sty.map("TNotebook.Tab", background=[("selected","#244745")],foreground=[("selected","#aefbea")])
+    sty.configure("TButton", background="#243746", padding=6)
+    sty.map("TButton",background=[("active","#35566b")])
+    sty.configure("TEntry", fieldbackground="#182737",foreground="#edf6fa",insertcolor="#fff")
+    sty.configure("Treeview",background="#152331",fieldbackground="#152331",foreground="#e3edf3",rowheight=26)
+    sty.map("Treeview",background=[("selected","#36586a")])
+    sty.map("TCombobox",fieldbackground=[("readonly","#203340")],foreground=[("readonly","#f4ffff")])
+    root.option_add("*Text.Background","#101c29");root.option_add("*Text.Foreground","#e4eff2")
+    root.option_add("*Text.insertBackground","#a5f8e4")
+    ttk.Label(root,text="JARVIS  /  Operations desk",font=("Segoe UI",18,"bold")).pack(anchor="w",padx=16,pady=(12,0))
     book = ttk.Notebook(root); book.pack(fill="both", expand=True, padx=12, pady=12)
     pipeline, draft, briefing = [ttk.Frame(book, padding=10) for _ in range(3)]
     for page, title in [(pipeline,"Pipeline"),(draft,"Draft studio"),(briefing,"Morning brief")]:
@@ -243,6 +284,23 @@ def desktop(conn):
             status.set("Review copy exported.")
         except OSError as err:messagebox.showerror("Export",str(err))
     ttk.Button(draft,text="Export review copy…",command=export).pack(anchor="e",pady=6)
+    invoices = ttk.Frame(book, padding=10);book.add(invoices,text="Invoice draft")
+    meta = []
+    for label in ("Client", "Invoice reference"):
+        ttk.Label(invoices,text=label).pack(anchor="w")
+        entry=ttk.Entry(invoices);entry.pack(fill="x");meta.append(entry)
+    ttk.Label(invoices,text="One line per item: description | quantity | unit rate in INR").pack(anchor="w",pady=6)
+    items=ScrolledText(invoices,height=8,wrap="word");items.pack(fill="both",expand=True)
+    def invoice():
+        try: value=invoice_draft(meta[0].get(),meta[1].get(),items.get("1.0","end"))
+        except ValueError as err: messagebox.showerror("Invoice draft",str(err));return
+        file=filedialog.asksaveasfilename(defaultextension=".txt",filetypes=[("Text draft",".txt")])
+        if file:
+            try:
+                Path(file).write_text(value,encoding="utf-8")
+                with conn:event(conn,"Exported invoice draft")
+            except OSError as err:messagebox.showerror("Export",str(err))
+    ttk.Button(invoices,text="Export invoice draft…",command=invoice).pack(anchor="e",pady=6)
     preview=ScrolledText(briefing,wrap="word");preview.pack(fill="both",expand=True)
     def show_brief():
         path=write_brief(conn);preview.delete("1.0","end");preview.insert("1.0",path.read_text(encoding="utf-8")+"\n\nSaved in "+str(path.parent))

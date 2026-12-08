@@ -24,7 +24,9 @@ function answer(text){
   text=text.trim(); if(!text)return;
   message(text,true);
   const match=services.find(s=>s[1].test(text));
-  if(/remote|delivery|timezone|process|handover/i.test(text))message('Start with a written scope. Each milestone has an owner, a demo and a recorded decision. The handbook outlines the handover.',false,['View handbook','#studio']);
+  if(/invoice|outreach|revenue|prospect|pipeline|morning brief|desktop|local model/i.test(text))message('Desktop JARVIS can research a public GitHub organization, prepare a proposal or outreach draft, format an invoice draft and summarize due follow-ups. The private workspace runs on your laptop.',false,['Explore desktop JARVIS','#deeptech']);
+  else if(/deep.?tech|type.?vii|type.?7|orbital|civilization/i.test(text))message('The Type VII observatory is a speculative interface. The working prototypes below it cover laptop inference, queue simulation and human review.',false,['Explore deep tech','#deeptech']);
+  else if(/remote|delivery|timezone|process|handover/i.test(text))message('Start with a written scope. Each milestone has an owner, a demo and a recorded decision. The handbook outlines the handover.',false,['View handbook','#studio']);
   else if(/career|hire|jobs|opening/i.test(text))message('There are currently no roles listed on the site. The studio section links to the public project.',false,['Explore studio','#studio']);
   else if(/cost|pric|budget|timeline/i.test(text))message('A quote needs scope, integrations and an acceptance criterion. Capture those in a project brief first.',false,['Prepare brief','#brief']);
   else if(/lab|simulat/i.test(text))message('Pick a workload and adjust its workers. The lab models one minute of demand and reports completed requests and backlog.',false,['Open lab','#lab']);
