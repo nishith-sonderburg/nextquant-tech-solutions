@@ -31,23 +31,3 @@ function simulate(){
 }
 workers.oninput=()=>{byId('count').value=workers.value;byId('summary').textContent='Worker count changed. Run simulation to update results.'};
 profile.onchange=simulate; byId('run').onclick=simulate;simulate();
-function drawCore(){
-  const c=byId('core').getContext('2d');
-  const point=(x,y,z)=>[330+(x-y)*10,220+(x+y)*4.3-z];
-  function line(points,color,width=1){
-    c.strokeStyle=color;c.lineWidth=width;c.beginPath();
-    points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
-  }
-  [0,46,92].forEach((z,layer)=>{
-    const r=9;
-    const outline=[[-r,-r],[r,-r],[r,r],[-r,r],[-r,-r]].map(([x,y])=>point(x,y,z));
-    line(outline,'#89f8d4',2);c.fillStyle=['#122c2b','#163b36','#19423a'][layer];c.fill();
-    for(let i=-r;i<=r;i++){line([point(i,-r,z),point(i,r,z)],'#448c784f');line([point(-r,i,z),point(r,i,z)],'#448c784f');}
-    for(let j=0;j<38;j++){const x=((j*7)%17)-8,y=((j*11+layer*2)%17)-8;
-      line([point(x,y,z),point(x+1,y,z),point(x+1,y+1,z)],'#81eac7',1.3);
-      const [a,b]=point(x,y,z);c.fillStyle='#aaffdd';c.fillRect(a-1.5,b-1.5,3,3);}
-    for(const [x,y] of [[r,r],[-r,r],[r,-r]])line([point(x,y,z),point(x,y,z-12)],'#5da48f');
-  });
-  line([[330,128],[395,86],[486,86]],'#85cab5');c.fillStyle='#b2d5cc';c.font='12px monospace';c.fillText('COMPUTE LAYER',492,90);
-}
-drawCore();

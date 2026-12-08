@@ -1,0 +1,15 @@
+:root{--bg:#090d18;--line:#2b344b;--mint:#9cf5ef;--mute:#b1bdce}
+body{background:radial-gradient(ellipse at 75% 2%,#19203a 0,transparent 40rem),var(--bg)}
+header{background:#0b101beb}.observatory{padding:clamp(38px,5vw,76px) 0;gap:4%;grid-template-columns:.82fr 1.18fr}
+.herocopy h1{font-size:clamp(54px,6.8vw,100px);font-weight:590}
+.herocopy em{color:#c7c3ff}.herocopy p{max-width:32rem}
+.actions,.views{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.secondary,.research a{color:var(--mint);font-size:14px}
+.scope{background:#080d19;position:relative;border-color:#485470;box-shadow:0 14px 80px #0004}
+.scope .fighead,.scope figcaption{justify-content:space-between;background:#0e1523}
+.fighead strong{color:#b5aaff}.views{gap:4px}.views button{color:var(--mute);background:transparent;border:1px solid transparent;padding:6px 10px;cursor:pointer;font:12px var(--mono)}
+.views button[aria-pressed=true]{border-color:#465d70;background:#172936;color:#b4fff5}
+.research{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.research article{padding:24px;border:1px solid var(--line);border-top:2px solid #847dc8;background:linear-gradient(135deg,#191e32,#101621);display:flex;flex-direction:column}
+.research small{color:#b7adff}.research h3{font-size:23px;letter-spacing:-.04em;margin:14px 0 0}.research p{color:var(--mute)}.research a{margin-top:auto;text-decoration:underline;text-underline-offset:4px}.card:hover,.card:focus-visible{background:#16252d}
+@media(max-width:740px){.observatory,.research{grid-template-columns:1fr}.observatory{gap:26px}.research article{padding:20px}}
